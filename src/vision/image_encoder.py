@@ -7,10 +7,7 @@ import torch
 from PIL import Image
 from transformers import AutoModel, AutoProcessor
 
-try:
-    from config import settings
-except ImportError:  # running outside repo root
-    settings = None
+from config.settings import settings
 
 MODEL_ID = getattr(settings, "SIGLIP_MODEL_NAME", "google/siglip-base-patch16-256")
 TEXT_MAX_LEN = 64  # SigLIP was trained with padding="max_length"
@@ -24,7 +21,7 @@ def _load():
     global _model, _processor
     if _model is None:
         dtype = torch.float16 if _device == "cuda" else torch.float32
-        _model = AutoModel.from_pretrained(MODEL_ID, torch_dtype=dtype).to(_device).eval()
+        _model = AutoModel.from_pretrained(MODEL_ID, dtype=dtype).to(_device).eval()
         _processor = AutoProcessor.from_pretrained(MODEL_ID)
     return _model, _processor
 

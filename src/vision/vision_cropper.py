@@ -5,10 +5,7 @@ from __future__ import annotations
 from PIL import Image
 from ultralytics import YOLO
 
-try:
-    from config import settings
-except ImportError:
-    settings = None
+from config.settings import settings
 
 YOLO_WEIGHTS = getattr(settings, "YOLO_MODEL_NAME", "yolo11m.pt")
 
@@ -28,7 +25,7 @@ def _get_detector():
     return _det
 
 
-def crop_main_object(img: Image.Image, conf: float = 0.25, margin: float = 0.05,
+def crop_main_object(img: Image.Image, conf: float = settings.YOLO_CONF_THRESHOLD, margin: float = 0.05,
                      only_retail: bool = True) -> tuple[Image.Image, dict]:
     """Return (cropped_image, info). info['detected'] is False when we fell back to the full image."""
     img = img.convert("RGB")
@@ -65,11 +62,11 @@ _seg = None
 def _get_seg():
     global _seg
     if _seg is None:
-        _seg = YOLO("yolo11m-seg.pt")
+        _seg = YOLO(YOLO_WEIGHTS.replace(".pt", "-seg.pt"))
     return _seg
 
 
-def crop_main_object_white_bg(img: Image.Image, conf: float = 0.25, margin: float = 0.05,
+def crop_main_object_white_bg(img: Image.Image, conf: float = settings.YOLO_CONF_THRESHOLD, margin: float = 0.05,
                               only_retail: bool = True) -> tuple[Image.Image, dict]:
     """Like crop_main_object, but the pixels outside the object's mask become white."""
     img = img.convert("RGB")
